@@ -30,7 +30,7 @@ exports.searchUsers= async(req, res) =>{
         const searchQuery ={
             $or:[
                 { name: {$regex: query, $options:"i"}},
-                { emial : {$regex: query, $options:"i"}},
+                { email : {$regex: query, $options:"i"}},
                 { phone : {$regex: query, $options:"i"}},
                 { status: {$regex: query, $options:"i"}},
             ],
@@ -101,6 +101,42 @@ exports.getAllUsers= async(req,res)=>{
         .json({message:"Error fetch statistics",error:error.message });
     }
 }; 
+
+
+//create user
+exports.createUser = async(req, res)=>{
+    try{
+        const{name, email, phone, status}=req.body;
+
+        if(!name||!email||!phone)
+            return res.status(400).json({
+        message: "name,email and phone are required",
+    });
+
+    const existingUser = await User.findOne({ email});
+
+    if(existingUser)
+        return res.status(400).json({message: "email already exisit"});
+
+    const user = new User({
+        name,
+        email,
+        phone,status:status||"Active",
+    });
+
+    await user.save();
+    res
+    .status(201)
+    .json(user);
+
+
+    }catch(error){
+        res
+        .status(500)
+        .json({message:"Error fetch statistics",error:error.message });
+    }
+}; 
+
 
 
 
